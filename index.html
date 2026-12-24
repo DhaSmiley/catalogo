@@ -3,38 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Catálogo mayorista</title>
-<meta name="description" content="Venta mayorista de perfuminas y desodorantes de piso. Pedidos por WhatsApp.">
-<meta name="theme-color" content="#2f8f7a">
+<title>Amapola Home · Catálogo mayorista</title>
+<meta name="description" content="Amapola Home: venta mayorista de perfuminas, desodorantes de pisos, línea capilar, jabones y sahumerios. CABA y GBA. Pedidos por WhatsApp.">
+<meta name="theme-color" content="#1B1712">
+<meta property="og:title" content="Amapola Home · Catálogo mayorista">
+<meta property="og:image" content="https://dhasmiley.github.io/catalogo/fotos/desodorante-de-pisos-125-ml.jpg">
+<link rel="icon" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f5f7f6; --card:#ffffff; --text:#1c2b27; --muted:#66776f; --line:#e4ebe8;
-  --brand:#2f8f7a; --brand-2:#57b89f; --brand-soft:#e3f3ee; --ink-on-brand:#ffffff;
-  --lila:#efe7f7; --wa:#1fa855; --shadow:0 6px 20px rgba(28,43,39,.08);
+  --bg:#f6f1e7; --card:#fffdf8; --text:#1B1712; --muted:#7a6f5f; --line:#e8dfcc;
+  --brand:#1B1712; --brand-2:#2c251d; --brand-soft:#f1e6c9; --ink-on-brand:#EEDBA6; --manteca:#EEDBA6;
+  --lila:#efe6d6; --wa:#1fa855; --shadow:0 6px 20px rgba(27,23,18,.08);
   --r:18px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#101614; --card:#18211e; --text:#e8efec; --muted:#9db0a8; --line:#26322e;
-         --brand:#4fb39a; --brand-2:#6fcab2; --brand-soft:#1d2d28; --ink-on-brand:#0c1512;
-         --lila:#251f2c; --shadow:0 6px 20px rgba(0,0,0,.35); }
+  :root{ --bg:#14110d; --card:#1f1a14; --text:#f3ead6; --muted:#b5a88f; --line:#3a3127;
+         --brand:#EEDBA6; --brand-2:#d9c48e; --brand-soft:#2e2619; --ink-on-brand:#1B1712;
+         --lila:#2a231a; --shadow:0 6px 20px rgba(0,0,0,.4); }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.4;padding-bottom:110px}
+body{margin:0;font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.4;padding-bottom:110px}
 button{font:inherit;color:inherit}
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
 
 /* ---------- Header ---------- */
-header{background:linear-gradient(140deg,var(--brand) 0%,var(--brand-2) 100%);color:var(--ink-on-brand);
+header{background:#1B1712;color:#EEDBA6;
   padding:calc(22px + env(safe-area-inset-top)) 0 54px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
-header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.12)}
-header::before{content:"";position:absolute;left:-40px;bottom:-80px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
+header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:1px solid rgba(238,219,166,.18)}
+header::before{content:"";position:absolute;left:-40px;bottom:-80px;width:180px;height:180px;border-radius:50%;border:1px solid rgba(238,219,166,.12)}
+.logo{display:block;height:74px;width:auto;margin:14px 0 6px}
 header .wrap{position:relative;z-index:1}
-.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);padding:5px 12px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.02em}
-header h1{margin:12px 0 4px;font-size:1.9rem;font-weight:800;line-height:1.1}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(238,219,166,.5);padding:5px 12px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.02em}
+header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 header p{margin:0;opacity:.92;font-size:1rem}
 
 /* ---------- Info ---------- */
@@ -49,7 +53,7 @@ header p{margin:0;opacity:.92;font-size:1rem}
 .chip{flex:none;border:1.5px solid var(--line);background:var(--card);padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:700;font-size:.9rem;white-space:nowrap}
 .chip.on{background:var(--text);border-color:var(--text);color:var(--bg)}
 
-h2{font-size:1.15rem;font-weight:800;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+h2{font-family:"Cinzel",serif;letter-spacing:.04em;font-size:1.2rem;font-weight:700;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
 
 /* ---------- Productos (mobile: tarjeta horizontal) ---------- */
 .grid{display:grid;gap:12px}
@@ -59,9 +63,10 @@ h2{font-size:1.15rem;font-weight:800;margin:18px 0 10px;display:flex;align-items
 .card[data-cat="Perfuminas"] .ph{background:var(--lila)}
 .ph img{width:100%;height:100%;object-fit:cover}
 .top{display:flex;flex-direction:column;justify-content:center;min-width:0}
-.title{font-weight:800;font-size:1.02rem;line-height:1.2}
+.title{font-family:"Cinzel",serif;font-weight:700;font-size:1.02rem;line-height:1.2}
 .pres{display:inline-block;margin-top:4px;font-size:.78rem;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:2px 8px;border-radius:999px;align-self:flex-start}
 .price{font-size:1.35rem;font-weight:800;margin-top:6px}
+.price.ask{font-size:1rem}
 .price small{font-size:.78rem;font-weight:600;color:var(--muted)}
 .min{font-size:.8rem;color:var(--muted)}
 .opts{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
@@ -101,7 +106,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:26px 16px 1
 
 /* ---------- Pantallas grandes ---------- */
 @media (min-width:720px){
-  header{padding:40px 0 70px} header h1{font-size:2.4rem}
+  header{padding:40px 0 70px} .logo{height:96px}
   .info{grid-template-columns:repeat(4,1fr);margin-top:-44px}
   .info .wide{grid-column:auto}
   .grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
@@ -111,8 +116,9 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:26px 16px 1
 <body>
 <header><div class="wrap">
   <span class="badge">✨ Venta mayorista</span>
-  <h1 id="nombre">Catálogo mayorista</h1>
-  <p>Perfuminas y desodorantes de piso</p>
+  <img class="logo" src="logo.svg" alt="Amapola Home">
+  <h1 id="nombre">Amapola Home</h1>
+  <p>Perfuminas, desodorantes de pisos, línea capilar, jabones y sahumerios</p>
 </div></header>
 
 <main class="wrap">
@@ -140,9 +146,9 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:26px 16px 1
 /* ===== CONFIGURACIÓN =====
    Links "Publicar en la Web → CSV" de cada pestaña de la Google Sheet.
    Si quedan vacíos, la página muestra los datos de ejemplo de abajo. */
-const CSV_PRECIOS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQZDSBsNSWQNPp6tPWkCs878pI_UW7yBFqwsfAHMNenV2xYwdoOe6M1XahLqJxVtASo1pic2mg0DPGC/pub?single=true&output=csv&gid=428726744";
-const CSV_STOCK   = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQZDSBsNSWQNPp6tPWkCs878pI_UW7yBFqwsfAHMNenV2xYwdoOe6M1XahLqJxVtASo1pic2mg0DPGC/pub?single=true&output=csv&gid=1210928530";
-const CSV_NEGOCIO = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQZDSBsNSWQNPp6tPWkCs878pI_UW7yBFqwsfAHMNenV2xYwdoOe6M1XahLqJxVtASo1pic2mg0DPGC/pub?single=true&output=csv&gid=437297188";
+const CSV_PRECIOS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQlylgYXN72HUgHiQb2d6gsL7m-TMLYM5MDNTQHJEwTsWJz2qSNdcwBBfCSuRWQfRveP47_dd8Ta8eT/pub?single=true&output=csv&gid=428726744";
+const CSV_STOCK   = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQlylgYXN72HUgHiQb2d6gsL7m-TMLYM5MDNTQHJEwTsWJz2qSNdcwBBfCSuRWQfRveP47_dd8Ta8eT/pub?single=true&output=csv&gid=1210928530";
+const CSV_NEGOCIO = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQlylgYXN72HUgHiQb2d6gsL7m-TMLYM5MDNTQHJEwTsWJz2qSNdcwBBfCSuRWQfRveP47_dd8Ta8eT/pub?single=true&output=csv&gid=437297188";
 
 const EJEMPLO_PRECIOS = `Categoría,Producto,Presentación,Precio,Mínimo
 Perfuminas,Perfumina textil,500 ml,2500,6
@@ -163,7 +169,7 @@ Medios de pago,"[Transferencia, efectivo, Mercado Pago]"
 Horario de atención,[Lunes a viernes de 9 a 18]
 Cómo hacer el pedido,"Elegí aroma y cantidad, agregá al pedido y mandalo por WhatsApp"`;
 
-const EMOJI = {"Perfuminas":"🌸","Desodorantes de piso":"🧽"};
+const EMOJI = {"Perfuminas":"🌸","Desodorantes de piso":"🧽","Línea capilar":"🌼","Jabones":"🫧","Sahumerios":"🪔"};
 
 /* ===== CSV ===== */
 function parseCSV(text){
@@ -231,7 +237,7 @@ function render(precios, stock, negocio){
         <div class="top">
           <div class="title">${esc(p["Producto"])}</div>
           <span class="pres">${esc(p["Presentación"])}</span>
-          <div class="price">${ars(num(p["Precio"]))} <small>c/u</small></div>
+          ${num(p["Precio"])?`<div class="price">${ars(num(p["Precio"]))} <small>c/u</small></div>`:`<div class="price ask">Precio a consultar</div>`}
           <div class="min">Mínimo ${min} unidades</div>
         </div>
         <div class="opts">
@@ -269,9 +275,10 @@ function drawCart(){
   $("cart").classList.toggle("show",cart.length>0); if(!cart.length) $("cart").classList.remove("open");
   const total=cart.reduce((s,c)=>s+c.q*c.p,0), units=cart.reduce((s,c)=>s+c.q,0);
   $("cartcount").textContent=cart.length;
-  $("carttotal").innerHTML=`${ars(total)}<small>${units} unidades · tocá para ver el pedido</small>`;
+  const sinPrecio=cart.some(c=>!c.p);
+  $("carttotal").innerHTML=`${total?ars(total):"A confirmar"}${sinPrecio&&total?" + a confirmar":""}<small>${units} unidades · tocá para ver el pedido</small>`;
   $("cartlist").innerHTML=cart.map((c,i)=>`<div class="line"><span><b>${c.q} ×</b> ${esc(c.n)}${c.a?` · ${esc(c.a)}`:""}</span><button data-i="${i}" aria-label="Quitar">✕</button></div>`).join("");
-  const txt="¡Hola! Quiero hacer este pedido:\n"+cart.map(c=>`• ${c.q} × ${c.n}${c.a?` – ${c.a}`:""}`).join("\n")+`\n\nTotal estimado: ${ars(total)}`;
+  const txt="¡Hola! Quiero hacer este pedido:\n"+cart.map(c=>`• ${c.q} × ${c.n}${c.a?` – ${c.a}`:""}`).join("\n")+(total?`\n\nTotal estimado: ${ars(total)}${sinPrecio?" (+ productos a confirmar)":""}`:"");
   $("cartsend").href=`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
 }
 $("carthead").onclick=()=>$("cart").classList.toggle("open");
