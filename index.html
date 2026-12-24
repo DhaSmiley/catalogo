@@ -64,6 +64,7 @@ h2{font-family:"Cinzel",serif;letter-spacing:.04em;font-size:1.2rem;font-weight:
 .ph img{width:100%;height:100%;object-fit:cover}
 .top{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .title{font-family:"Cinzel",serif;font-weight:700;font-size:1.02rem;line-height:1.2}
+.trae{margin-top:4px;font-size:.8rem;opacity:.8}
 .pres{display:inline-block;margin-top:4px;font-size:.78rem;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:2px 8px;border-radius:999px;align-self:flex-start}
 .price{font-size:1.35rem;font-weight:800;margin-top:6px}
 .price.ask{font-size:1rem}
@@ -202,6 +203,8 @@ const $=id=>document.getElementById(id);
 const num=s=>Number(String(s).replace(/[^\d]/g,""))||0;
 const unit=p=>num(p["Precio por unidad"]||p["Precio"]);
 const ars=n=>"$"+n.toLocaleString("es-AR");
+/* "Bolsita x4" -> "bolsita"; "250 ml" -> "c/u" */
+const por=pres=>{const w=String(pres||"").trim().split(/\s+/)[0]||"";return /^[a-záéíóúñ]/i.test(w)?"por "+w.toLowerCase():"c/u";};
 /* Debe coincidir EXACTO con la fórmula de la pestaña Meta */
 const slug=s=>s.toLowerCase().replace(/[áàä]/g,"a").replace(/[éèë]/g,"e").replace(/[íìï]/g,"i").replace(/[óòö]/g,"o").replace(/[úùü]/g,"u").replace(/ñ/g,"n").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -239,13 +242,14 @@ function render(precios, stock, negocio){
     ${items.filter(p=>p["Categoría"]===cat).map(p=>{
       const id=slug(p["Producto"]+" "+p["Presentación"]); const min=num(p["Mínimo"])||1;
       const aromas=p.aromas.filter(Boolean);
-      return `<article class="card" id="${id}" data-cat="${esc(cat)}" data-n="${esc(p["Producto"]+" "+p["Presentación"])}" data-p="${unit(p)}" data-m="${num(p["Precio mayorista"])}" data-min="${min}" data-q="${min}" data-aroma="${aromas.length===1?esc(aromas[0]):""}">
+      return `<article class="card" id="${id}" data-cat="${esc(cat)}" data-n="${esc(p["Producto"]+" "+p["Presentación"])}" data-p="${unit(p)}" data-m="${num(p["Precio mayorista"])}" data-u="${esc(por(p["Presentación"]))}" data-min="${min}" data-q="${min}" data-aroma="${aromas.length===1?esc(aromas[0]):""}">
         <div class="ph" data-e="${EMOJI[cat]||"🧴"}"><img src="${esc(p["Foto directa (automático)"]||`fotos/${id}.jpg`)}" referrerpolicy="no-referrer" alt="${esc(p["Producto"])}" loading="lazy" onerror="this.parentNode.textContent=this.parentNode.dataset.e"></div>
         <div class="top">
           <div class="title">${esc(p["Producto"])}</div>
           <span class="pres">${esc(p["Presentación"])}</span>
-          ${unit(p)?`<div class="price">${ars(unit(p))} <small>c/u</small></div>`:`<div class="price ask">Precio a consultar</div>`}
-          ${num(p["Precio mayorista"])?`<span class="may">Por mayor ${ars(num(p["Precio mayorista"]))} · desde ${MAYOR} u. surtidas</span>`:""}
+          ${(p["Qué trae"]||"").trim()?`<div class="trae">Trae ${esc(p["Qué trae"].trim())}</div>`:""}
+          ${unit(p)?`<div class="price">${ars(unit(p))} <small>${por(p["Presentación"])}</small></div>`:`<div class="price ask">Precio a consultar</div>`}
+          ${num(p["Precio mayorista"])?`<span class="may">Por mayor ${ars(num(p["Precio mayorista"]))} ${por(p["Presentación"])} · desde ${MAYOR} unidades (podés combinar productos)</span>`:""}
           ${min>1?`<div class="min">Mínimo ${min} unidades</div>`:""}
         </div>
         <div class="opts">
@@ -270,7 +274,7 @@ function render(precios, stock, negocio){
       const a=card.querySelector(".aroma.on");
       const aroma=a?a.textContent:(card.dataset.aroma||"");
       const ex=cart.find(c=>c.n===card.dataset.n&&c.a===aroma);
-      ex?ex.q+=q:cart.push({n:card.dataset.n,a:aroma,q,p:Number(card.dataset.p),m:Number(card.dataset.m)});
+      ex?ex.q+=q:cart.push({n:card.dataset.n,a:aroma,q,p:Number(card.dataset.p),m:Number(card.dataset.m),u:card.dataset.u||"c/u"});
       toast(); drawCart(); return;
     } else return;
     card.dataset.q=q; card.querySelector(".qty").textContent=q; card.querySelector(".minus").disabled=q<=min;
@@ -288,9 +292,9 @@ function drawCart(){
   $("cartcount").textContent=cart.length;
   $("carttotal").innerHTML=`${total?ars(total):"A confirmar"}${sinPrecio&&total?" + a confirmar":""}<small>${units} unidades${mayor?" · precio mayorista":""} · tocá para ver el pedido</small>`;
   const g=$("goal"); g.classList.toggle("ok",mayor);
-  g.textContent=mayor?`✓ Precio mayorista aplicado (${units} unidades)`:`Te faltan ${MAYOR-units} unidades surtidas para el precio mayorista`;
-  $("cartlist").innerHTML=cart.map((c,i)=>`<div class="line"><span><b>${c.q} ×</b> ${esc(c.n)}${c.a?` · ${esc(c.a)}`:""}${pr(c)?` · ${ars(pr(c))} c/u`:""}</span><button data-i="${i}" aria-label="Quitar">✕</button></div>`).join("");
-  const txt="¡Hola! Quiero hacer este pedido:\n"+cart.map(c=>`• ${c.q} × ${c.n}${c.a?` – ${c.a}`:""}${pr(c)?` (${ars(pr(c))} c/u)`:""}`).join("\n")+(mayor?"\n\nPrecio mayorista ("+units+" unidades)":"")+(total?`\nTotal estimado: ${ars(total)}${sinPrecio?" (+ productos a confirmar)":""}`:"");
+  g.textContent=mayor?`✓ Precio mayorista aplicado (${units} unidades)`:`Te faltan ${MAYOR-units} unidades para el precio mayorista (podés combinar productos)`;
+  $("cartlist").innerHTML=cart.map((c,i)=>`<div class="line"><span><b>${c.q} ×</b> ${esc(c.n)}${c.a?` · ${esc(c.a)}`:""}${pr(c)?` · ${ars(pr(c))} ${c.u||"c/u"}`:""}</span><button data-i="${i}" aria-label="Quitar">✕</button></div>`).join("");
+  const txt="¡Hola! Quiero hacer este pedido:\n"+cart.map(c=>`• ${c.q} × ${c.n}${c.a?` – ${c.a}`:""}${pr(c)?` (${ars(pr(c))} ${c.u||"c/u"})`:""}`).join("\n")+(mayor?"\n\nPrecio mayorista ("+units+" unidades)":"")+(total?`\nTotal estimado: ${ars(total)}${sinPrecio?" (+ productos a confirmar)":""}`:"");
   $("cartsend").href=`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
 }
 $("carthead").onclick=()=>$("cart").classList.toggle("open");
