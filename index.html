@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Amapola Home · Catálogo mayorista</title>
-<meta name="description" content="Amapola Home: venta mayorista de perfuminas, desodorantes de pisos, línea capilar, jabones y sahumerios. CABA y GBA. Pedidos por WhatsApp.">
+<meta name="description" content="Amapola Home: venta por menor y por mayor de perfuminas, desodorantes de pisos, línea capilar, jabones y sahumerios. CABA y GBA. Pedidos por WhatsApp.">
 <meta name="theme-color" content="#1B1712">
 <meta property="og:title" content="Amapola Home · Catálogo mayorista">
 <meta property="og:image" content="https://dhasmiley.github.io/catalogo/fotos/desodorante-de-pisos-125-ml.jpg">
@@ -68,6 +68,10 @@ h2{font-family:"Cinzel",serif;letter-spacing:.04em;font-size:1.2rem;font-weight:
 .price{font-size:1.35rem;font-weight:800;margin-top:6px}
 .price.ask{font-size:1rem}
 .price small{font-size:.78rem;font-weight:600;color:var(--muted)}
+.may{display:inline-block;margin-top:5px;font-size:.8rem;font-weight:700;background:var(--brand-soft);color:var(--text);padding:3px 9px;border-radius:999px;align-self:flex-start}
+.goal{font-size:.82rem;font-weight:700;margin:0 4px 10px;padding:8px 10px;border-radius:12px;background:var(--brand-soft)}
+.goal.ok{background:#e1f4e7;color:#1b6b3a}
+@media (prefers-color-scheme: dark){.goal.ok{background:#173322;color:#8fe0ad}}
 .min{font-size:.8rem;color:var(--muted)}
 .opts{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
 .lbl{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
@@ -115,7 +119,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:26px 16px 1
 </head>
 <body>
 <header><div class="wrap">
-  <span class="badge">✨ Venta mayorista</span>
+  <span class="badge">✨ Por menor y por mayor</span>
   <img class="logo" src="logo.svg" alt="Amapola Home">
   <h1 id="nombre">Amapola Home</h1>
   <p>Perfuminas, desodorantes de pisos, línea capilar, jabones y sahumerios</p>
@@ -125,7 +129,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:26px 16px 1
   <section class="info" id="info"></section>
   <nav class="filters" id="filters"></nav>
   <div id="catalogo"><p class="msg">Cargando productos…</p></div>
-  <footer>Precios mayoristas sujetos a disponibilidad.<br>Te confirmamos el total por WhatsApp.</footer>
+  <footer>Precios sujetos a disponibilidad.<br>Te confirmamos el total por WhatsApp.</footer>
 </main>
 
 <div class="cart" id="cart"><div class="cart-in">
@@ -134,6 +138,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:26px 16px 1
     <span class="cart-total" id="carttotal"></span>
     <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
   </button>
+  <div class="goal" id="goal"></div>
   <div class="cart-list" id="cartlist"></div>
   <a class="wa" id="cartsend" target="_blank" rel="noopener">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
@@ -195,6 +200,7 @@ async function load(url,fallback){
 /* ===== Helpers ===== */
 const $=id=>document.getElementById(id);
 const num=s=>Number(String(s).replace(/[^\d]/g,""))||0;
+const unit=p=>num(p["Precio por unidad"]||p["Precio"]);
 const ars=n=>"$"+n.toLocaleString("es-AR");
 /* Debe coincidir EXACTO con la fórmula de la pestaña Meta */
 const slug=s=>s.toLowerCase().replace(/[áàä]/g,"a").replace(/[éèë]/g,"e").replace(/[íìï]/g,"i").replace(/[óòö]/g,"o").replace(/[úùü]/g,"u").replace(/ñ/g,"n").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
@@ -202,11 +208,12 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 /* Disponible: casilla tildada (TRUE/VERDADERO) o texto sí / si / x / 1 */
 const si=s=>/^(s|x|1|true|verdadero|✓|✔)/i.test(String(s).trim());
 
-let WA="", cart=[];
+let WA="", cart=[], MAYOR=12;
 
 function render(precios, stock, negocio){
   const get=k=>(negocio.find(d=>d.Dato.toLowerCase().startsWith(k))||{}).Valor||"";
   const nombre=get("nombre"); WA=get("whatsapp").replace(/\D/g,"");
+  MAYOR=num(get("mínimo mayorista")||get("minimo mayorista"))||12;
   if(nombre && !nombre.startsWith("[")){ $("nombre").textContent=nombre; document.title=nombre+" · Catálogo mayorista"; }
   const info=[["🛒","Cómo pedir",get("cómo")||get("como"),"wide"],["🚚","Envíos",get("envíos")||get("envios")],["💳","Pagos",get("medios")],["🕐","Horario",get("horario"),"wide"]];
   $("info").innerHTML=info.filter(x=>x[2]).map(([i,t,v,c])=>`<div class="${c||""}"><b>${i} ${t}</b>${esc(v)}</div>`).join("");
@@ -232,13 +239,14 @@ function render(precios, stock, negocio){
     ${items.filter(p=>p["Categoría"]===cat).map(p=>{
       const id=slug(p["Producto"]+" "+p["Presentación"]); const min=num(p["Mínimo"])||1;
       const aromas=p.aromas.filter(Boolean);
-      return `<article class="card" id="${id}" data-cat="${esc(cat)}" data-n="${esc(p["Producto"]+" "+p["Presentación"])}" data-p="${num(p["Precio"])}" data-min="${min}" data-q="${min}" data-aroma="${aromas.length===1?esc(aromas[0]):""}">
+      return `<article class="card" id="${id}" data-cat="${esc(cat)}" data-n="${esc(p["Producto"]+" "+p["Presentación"])}" data-p="${unit(p)}" data-m="${num(p["Precio mayorista"])}" data-min="${min}" data-q="${min}" data-aroma="${aromas.length===1?esc(aromas[0]):""}">
         <div class="ph" data-e="${EMOJI[cat]||"🧴"}"><img src="${esc(p["Foto directa (automático)"]||`fotos/${id}.jpg`)}" referrerpolicy="no-referrer" alt="${esc(p["Producto"])}" loading="lazy" onerror="this.parentNode.textContent=this.parentNode.dataset.e"></div>
         <div class="top">
           <div class="title">${esc(p["Producto"])}</div>
           <span class="pres">${esc(p["Presentación"])}</span>
-          ${num(p["Precio"])?`<div class="price">${ars(num(p["Precio"]))} <small>c/u</small></div>`:`<div class="price ask">Precio a consultar</div>`}
-          <div class="min">Mínimo ${min} unidades</div>
+          ${unit(p)?`<div class="price">${ars(unit(p))} <small>c/u</small></div>`:`<div class="price ask">Precio a consultar</div>`}
+          ${num(p["Precio mayorista"])?`<span class="may">Por mayor ${ars(num(p["Precio mayorista"]))} · desde ${MAYOR} u. surtidas</span>`:""}
+          ${min>1?`<div class="min">Mínimo ${min} unidades</div>`:""}
         </div>
         <div class="opts">
           ${aromas.length?`<div><div class="lbl">Aroma</div><div class="aromas">${aromas.map((a,i)=>`<button class="aroma${i?"":" on"}">${esc(a)}</button>`).join("")}</div></div>`:""}
@@ -262,7 +270,7 @@ function render(precios, stock, negocio){
       const a=card.querySelector(".aroma.on");
       const aroma=a?a.textContent:(card.dataset.aroma||"");
       const ex=cart.find(c=>c.n===card.dataset.n&&c.a===aroma);
-      ex?ex.q+=q:cart.push({n:card.dataset.n,a:aroma,q,p:Number(card.dataset.p)});
+      ex?ex.q+=q:cart.push({n:card.dataset.n,a:aroma,q,p:Number(card.dataset.p),m:Number(card.dataset.m)});
       toast(); drawCart(); return;
     } else return;
     card.dataset.q=q; card.querySelector(".qty").textContent=q; card.querySelector(".minus").disabled=q<=min;
@@ -273,12 +281,16 @@ let tt; function toast(){ const t=$("toast"); t.classList.add("show"); clearTime
 
 function drawCart(){
   $("cart").classList.toggle("show",cart.length>0); if(!cart.length) $("cart").classList.remove("open");
-  const total=cart.reduce((s,c)=>s+c.q*c.p,0), units=cart.reduce((s,c)=>s+c.q,0);
+  const units=cart.reduce((s,c)=>s+c.q,0), mayor=units>=MAYOR;
+  const pr=c=>mayor&&c.m?c.m:c.p;
+  const total=cart.reduce((s,c)=>s+c.q*pr(c),0);
+  const sinPrecio=cart.some(c=>!pr(c));
   $("cartcount").textContent=cart.length;
-  const sinPrecio=cart.some(c=>!c.p);
-  $("carttotal").innerHTML=`${total?ars(total):"A confirmar"}${sinPrecio&&total?" + a confirmar":""}<small>${units} unidades · tocá para ver el pedido</small>`;
-  $("cartlist").innerHTML=cart.map((c,i)=>`<div class="line"><span><b>${c.q} ×</b> ${esc(c.n)}${c.a?` · ${esc(c.a)}`:""}</span><button data-i="${i}" aria-label="Quitar">✕</button></div>`).join("");
-  const txt="¡Hola! Quiero hacer este pedido:\n"+cart.map(c=>`• ${c.q} × ${c.n}${c.a?` – ${c.a}`:""}`).join("\n")+(total?`\n\nTotal estimado: ${ars(total)}${sinPrecio?" (+ productos a confirmar)":""}`:"");
+  $("carttotal").innerHTML=`${total?ars(total):"A confirmar"}${sinPrecio&&total?" + a confirmar":""}<small>${units} unidades${mayor?" · precio mayorista":""} · tocá para ver el pedido</small>`;
+  const g=$("goal"); g.classList.toggle("ok",mayor);
+  g.textContent=mayor?`✓ Precio mayorista aplicado (${units} unidades)`:`Te faltan ${MAYOR-units} unidades surtidas para el precio mayorista`;
+  $("cartlist").innerHTML=cart.map((c,i)=>`<div class="line"><span><b>${c.q} ×</b> ${esc(c.n)}${c.a?` · ${esc(c.a)}`:""}${pr(c)?` · ${ars(pr(c))} c/u`:""}</span><button data-i="${i}" aria-label="Quitar">✕</button></div>`).join("");
+  const txt="¡Hola! Quiero hacer este pedido:\n"+cart.map(c=>`• ${c.q} × ${c.n}${c.a?` – ${c.a}`:""}${pr(c)?` (${ars(pr(c))} c/u)`:""}`).join("\n")+(mayor?"\n\nPrecio mayorista ("+units+" unidades)":"")+(total?`\nTotal estimado: ${ars(total)}${sinPrecio?" (+ productos a confirmar)":""}`:"");
   $("cartsend").href=`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
 }
 $("carthead").onclick=()=>$("cart").classList.toggle("open");
