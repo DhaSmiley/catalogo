@@ -133,7 +133,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:30px 16px 10
   <h1 id="nombre">Amapola Home</h1>
   <hr class="rule">
   <p class="tag">Aromas y limpieza para tu casa</p>
-  <p class="may-note" id="maynote">Comprá por unidad o por mayor. <b>Desde 12 unidades</b> pagás precio mayorista, combinando los productos que quieras.</p>
+  <p class="may-note" id="maynote">Comprá por unidad o por mayor. Llevando varias unidades de un mismo producto pagás <b>precio mayorista</b>, aunque elijas aromas distintos.</p>
 </div></header>
 
 <main class="wrap">
@@ -228,14 +228,12 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 /* Disponible: casilla tildada (TRUE/VERDADERO) o texto sí / si / x / 1 */
 const si=s=>/^(s|x|1|true|verdadero|✓|✔)/i.test(String(s).trim());
 
-let WA="", cart=[], MAYOR=12;
+let WA="", cart=[];
 
 function render(precios, stock, negocio){
   const get=k=>(negocio.find(d=>d.Dato.toLowerCase().startsWith(k))||{}).Valor||"";
   const nombre=get("nombre"); WA=get("whatsapp").replace(/\D/g,"");
-  MAYOR=num(get("mínimo mayorista")||get("minimo mayorista"))||12;
   if(nombre && !nombre.startsWith("[")){ $("nombre").textContent=nombre; document.title=nombre+" · Catálogo"; }
-  $("maynote").innerHTML=`Comprá por unidad o por mayor. <b>Desde ${MAYOR} unidades</b> pagás precio mayorista, combinando los productos que quieras.`;
   const info=[["pedir","Cómo pedir",get("cómo")||get("como")],["envio","Envíos",get("envíos")||get("envios")],["pago","Pagos",get("medios")],["hora","Horario",get("horario")]].filter(x=>x[2]&&!x[2].startsWith("["));
   $("info").style.setProperty("--n",Math.min(info.length,4)||1);
   $("info").hidden=!info.length;
@@ -260,17 +258,16 @@ function render(precios, stock, negocio){
   $("catalogo").innerHTML = items.length ? cats.map(cat=>`
     <section data-cat="${esc(cat)}"><h2>${esc(cat)}</h2><div class="grid">
     ${items.filter(p=>p["Categoría"]===cat).map(p=>{
-      const id=slug(p["Producto"]+" "+p["Presentación"]); const min=num(p["Mínimo"])||1;
+      const id=slug(p["Producto"]+" "+p["Presentación"]); const min=1, pm=num(p["Mínimo por mayor"])||6;
       const aromas=p.aromas.filter(Boolean);
-      return `<article class="card" id="${id}" data-cat="${esc(cat)}" data-n="${esc(p["Producto"]+" "+p["Presentación"])}" data-p="${unit(p)}" data-m="${num(p["Precio mayorista"])}" data-u="${esc(por(p["Presentación"]))}" data-min="${min}" data-q="${min}" data-aroma="${aromas.length===1?esc(aromas[0]):""}">
+      return `<article class="card" id="${id}" data-cat="${esc(cat)}" data-n="${esc(p["Producto"]+" "+p["Presentación"])}" data-p="${unit(p)}" data-m="${num(p["Precio mayorista"])}" data-u="${esc(por(p["Presentación"]))}" data-min="${min}" data-pm="${pm}" data-prod="${esc(p["Producto"])}" data-q="${min}" data-aroma="${aromas.length===1?esc(aromas[0]):""}">
         <div class="ph" data-e="${esc(String(p["Producto"]).charAt(0))}"><img src="${esc(p["Foto directa (automático)"]||`fotos/${id}.jpg`)}" referrerpolicy="no-referrer" alt="${esc(p["Producto"])}" loading="lazy" onerror="this.parentNode.textContent=this.parentNode.dataset.e"></div>
         <div class="top">
           <div class="title">${esc(p["Producto"])}</div>
           <div class="meta">${esc(contenido(p["Presentación"],p["Qué trae"]))}</div>
           ${unit(p)?`<div class="price">${ars(unit(p))} <small>${por(p["Presentación"])}</small></div>`:`<div class="price ask">Precio a consultar</div>`}
-          ${num(p["Precio mayorista"])?`<div class="may">Por mayor <b>${ars(num(p["Precio mayorista"]))}</b></div>`:""}
-          ${min>1?`<div class="min">Mínimo ${min} unidades</div>`:""}
-        </div>
+          ${num(p["Precio mayorista"])?`<div class="may">Por mayor <b>${ars(num(p["Precio mayorista"]))}</b> desde ${pm}</div>`:""}
+                  </div>
         <div class="opts">
           ${aromas.length>1?`<div><div class="lbl">Elegí el aroma</div><div class="aromas">${aromas.map((a,i)=>`<button class="aroma${i?"":" on"}">${esc(a)}</button>`).join("")}</div></div>`:aromas.length?`<div class="one">Aroma: <b>${esc(aromas[0])}</b></div>`:""}
           <div class="buy">
@@ -293,7 +290,8 @@ function render(precios, stock, negocio){
       const a=card.querySelector(".aroma.on");
       const aroma=a?a.textContent:(card.dataset.aroma||"");
       const ex=cart.find(c=>c.n===card.dataset.n&&c.a===aroma);
-      ex?ex.q+=q:cart.push({n:card.dataset.n,a:aroma,q,p:Number(card.dataset.p),m:Number(card.dataset.m),u:card.dataset.u||"c/u"});
+      ex?ex.q+=q:cart.push({n:card.dataset.n,a:aroma,q,p:Number(card.dataset.p),m:Number(card.dataset.m),u:card.dataset.u||"c/u",pm:Number(card.dataset.pm)||6,prod:card.dataset.prod||card.dataset.n});
+      card.dataset.q=min; card.querySelector(".qty").textContent=min; card.querySelector(".minus").disabled=true;
       toast(); drawCart(); return;
     } else return;
     card.dataset.q=q; card.querySelector(".qty").textContent=q; card.querySelector(".minus").disabled=q<=min;
@@ -304,17 +302,23 @@ let tt; function toast(){ const t=$("toast"); t.classList.add("show"); clearTime
 
 function drawCart(){
   $("cart").classList.toggle("show",cart.length>0); if(!cart.length) $("cart").classList.remove("open");
-  const units=cart.reduce((s,c)=>s+c.q,0), mayor=units>=MAYOR;
-  const pr=c=>mayor&&c.m?c.m:c.p;
+  const units=cart.reduce((s,c)=>s+c.q,0);
+  /* El precio mayorista va por producto: se suman todos los aromas de ese producto */
+  const porProd={}; cart.forEach(c=>porProd[c.n]=(porProd[c.n]||0)+c.q);
+  const may=c=>c.m>0&&porProd[c.n]>=c.pm;
+  const pr=c=>may(c)?c.m:c.p;
   const total=cart.reduce((s,c)=>s+c.q*pr(c),0);
   const sinPrecio=cart.some(c=>!pr(c));
-  $("cartcount").textContent=cart.length;
-  $("carttotal").innerHTML=`${total?ars(total):"A confirmar"}${sinPrecio&&total?" + a confirmar":""}<small>${units} ${units===1?"unidad":"unidades"}${mayor?", precio mayorista":""}. Tocá para ver el detalle</small>`;
-  const g=$("goal"); g.classList.toggle("ok",mayor);
-  const falta=MAYOR-units;
-  g.innerHTML=(mayor?`Precio mayorista aplicado`:`Sumá ${falta} ${falta===1?"unidad":"unidades"} más para el precio mayorista`)+`<div class="bar"><i style="width:${Math.min(100,units/MAYOR*100)}%"></i></div>`;
-  $("cartlist").innerHTML=cart.map((c,i)=>`<div class="line"><span><b>${c.q} ×</b> ${esc(c.n)}${c.a?` · ${esc(c.a)}`:""}${pr(c)?` · ${ars(pr(c))} ${c.u||"c/u"}`:""}</span><button data-i="${i}" aria-label="Quitar">✕</button></div>`).join("");
-  const txt="¡Hola! Quiero hacer este pedido:\n"+cart.map(c=>`• ${c.q} × ${c.n}${c.a?` – ${c.a}`:""}${pr(c)?` (${ars(pr(c))} ${c.u||"c/u"})`:""}`).join("\n")+(mayor?"\n\nPrecio mayorista ("+units+" unidades)":"")+(total?`\nTotal estimado: ${ars(total)}${sinPrecio?" (+ productos a confirmar)":""}`:"");
+  $("cartcount").textContent=units;
+  $("carttotal").innerHTML=`${total?ars(total):"A confirmar"}${sinPrecio&&total?" + a confirmar":""}<small>${units} ${units===1?"unidad":"unidades"}. Tocá para ver el detalle</small>`;
+  const vistos=new Set(), faltan=[], llegan=[];
+  cart.forEach(c=>{ if(vistos.has(c.n)||!(c.m>0)) return; vistos.add(c.n);
+    const f=c.pm-porProd[c.n]; f>0?faltan.push(`Sumá ${f} más de ${esc(c.prod)} para el precio mayorista`):llegan.push(esc(c.prod)); });
+  const g=$("goal"); g.classList.toggle("ok",!faltan.length&&llegan.length>0);
+  g.hidden=!faltan.length&&!llegan.length;
+  g.innerHTML=faltan.length?faltan.slice(0,2).join("<br>")+(faltan.length>2?`<br>y ${faltan.length-2} más`:""):`Precio mayorista aplicado`;
+  $("cartlist").innerHTML=cart.map((c,i)=>`<div class="line"><span><b>${c.q} ×</b> ${esc(c.n)}${c.a?` · ${esc(c.a)}`:""}${pr(c)?` · ${ars(pr(c))} ${c.u||"c/u"}${may(c)?" (por mayor)":""}`:""}</span><button data-i="${i}" aria-label="Quitar">✕</button></div>`).join("");
+  const txt="¡Hola! Quiero hacer este pedido:\n"+cart.map(c=>`• ${c.q} × ${c.n}${c.a?` – ${c.a}`:""}${pr(c)?` (${ars(pr(c))} ${c.u||"c/u"}${may(c)?", por mayor":""})`:""}`).join("\n")+(total?`\n\nTotal estimado: ${ars(total)}${sinPrecio?" (+ productos a confirmar)":""}`:"");
   $("cartsend").href=`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
 }
 const fl=$("filters");addEventListener("scroll",()=>fl.classList.toggle("stuck",fl.getBoundingClientRect().top<=0&&scrollY>40),{passive:true});
